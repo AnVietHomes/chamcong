@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,43 +11,257 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     
     <style>
-        body { background-color: #dcf0fa; font-family: 'Manrope', sans-serif; color: #111; }
-        .login-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px;}
-        .login-header { text-align: center; margin-bottom: 30px; }
-        .login-header img { height: 60px; margin-bottom: 15px; }
-        .login-header h2 { font-weight: 800; color: #001a72; font-size: 28px; text-transform: uppercase;}
-        .login-container { background: #fff; width: 100%; max-width: 450px; padding: 40px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
-        .login-title { text-align: center; font-weight: 700; color: #001a72; font-size: 18px; margin-bottom: 25px; }
-        .form-control { border: 1px solid #001a72; border-radius: 6px; padding: 10px; font-family: 'Manrope', sans-serif; font-size: 14px;}
-        .form-control:focus { box-shadow: none; border-color: #00104a; }
-        .form-label { font-size: 13px; font-weight: 700; color: #333; margin-bottom: 5px;}
-        .btn-brand { background-color: #001a72; color: white; border-radius: 30px; padding: 12px 0; font-weight: 700; width: 100%; margin-top: 15px; border: none; transition: 0.3s;}
-        .btn-brand:hover { background-color: #00104a; color: white; }
-        .login-footer { margin-top: 30px; font-size: 11px; color: #001a72; text-align: center; line-height: 1.6; font-weight: 500; border-top: 1px solid #eee; padding-top: 20px;}
-        .dashboard-container { max-width: 1200px; margin: 40px auto; background: #fff; padding: 30px 40px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); display: none; }
-        .dashboard-header h3 { color: #001a72; font-weight: 800; text-transform: uppercase; font-size: 24px;}
-        .row-late td { background-color: #ffeaea !important; color: #c90000 !important; font-weight: 700 !important; border-bottom: 1px solid #ffcccc !important; }
-        .row-rejected td { background-color: #f0f2f5 !important; color: #6c757d !important; border-bottom: 1px solid #e9ecef !important; }
-        .row-rejected td span.badge { opacity: 0.85; }
-        .table-secondary td { background-color: #f0f4f8 !important; color: #001a72 !important; font-weight: 800;}
-        .table th { font-weight: 800; color: #001a72; }
-        .table td { vertical-align: middle; font-size: 14px;}
-        .badge { font-family: 'Manrope', sans-serif; font-weight: 600; padding: 6px 10px; }
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 26, 114, 0.4); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 1000; }
-        .modal-box { background: #fff; width: 400px; padding: 30px; border-radius: 12px; box-shadow: 0 15px 40px rgba(0,0,0,0.2); position: relative; }
-        .modal-title { font-weight: 800; color: #001a72; font-size: 18px; margin-bottom: 20px; text-transform: uppercase; text-align: center;}
-        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #999; line-height: 1;}
-        .toolbar-group { display: flex; gap: 15px; align-items: center; flex-wrap: wrap;}
-        .filter-date-group { display: flex; align-items: center; gap: 8px; background: #f8f9fa; padding: 5px 10px; border-radius: 8px; border: 1px solid #dee2e6;}
-        .filter-date-group input { border: 1px solid #001a72; border-radius: 4px; padding: 4px 8px; font-size: 13px;}
-        .filter-label { font-size: 12px; font-weight: 700; color: #001a72;}
-        .admin-toolbar { background: #ffeaea; border: 1px solid #ffcccc; border-radius: 8px; padding: 5px 10px; display: flex; align-items: center; gap: 8px; }
-        .admin-label { font-size: 12px; font-weight: 800; color: #c90000; }
-        .admin-select { font-weight: bold; color: #c90000; border-color: #c90000; }
-        .archive-box { background-color: #f4f6f9; border: 1px dashed #ced4da; padding: 12px 20px; border-radius: 8px; }
+        :root {
+            --bg-gradient: linear-gradient(135deg, #d7ecfa 0%, #eef7fd 45%, #cde4f7 100%);
+            --blob-1: rgba(0, 112, 243, 0.22);
+            --blob-2: rgba(0, 26, 114, 0.16);
+            --blob-3: rgba(56, 189, 248, 0.25);
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-bg-elevated: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.85);
+            --glass-shadow: 0 20px 50px rgba(0, 26, 114, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+            --text-primary: #0b132b;
+            --text-secondary: #475569;
+            --brand-primary: #001a72;
+            --input-bg: rgba(255, 255, 255, 0.6);
+            --input-border: rgba(0, 26, 114, 0.18);
+            --table-row-hover: rgba(0, 26, 114, 0.04);
+            --table-border: rgba(0, 26, 114, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #060b19 0%, #0d172a 50%, #091224 100%);
+            --blob-1: rgba(29, 78, 216, 0.28);
+            --blob-2: rgba(14, 165, 233, 0.18);
+            --blob-3: rgba(30, 58, 138, 0.35);
+            --glass-bg: rgba(17, 25, 40, 0.68);
+            --glass-bg-elevated: rgba(23, 34, 54, 0.88);
+            --glass-border: rgba(255, 255, 255, 0.16);
+            --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --brand-primary: #60a5fa;
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --input-border: rgba(255, 255, 255, 0.15);
+            --table-row-hover: rgba(255, 255, 255, 0.04);
+            --table-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: var(--bg-gradient);
+            font-family: 'Manrope', sans-serif;
+            color: var(--text-primary);
+            min-height: 100vh;
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+            transition: background 0.4s ease, color 0.3s ease;
+        }
+
+        /* Ambient Orbs */
+        .ambient-canvas { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .ambient-orb { position: absolute; border-radius: 50%; filter: blur(85px); animation: floatOrb 18s ease-in-out infinite alternate; }
+        .orb-1 { width: 500px; height: 500px; background: var(--blob-1); top: -140px; left: -120px; }
+        .orb-2 { width: 440px; height: 440px; background: var(--blob-2); bottom: -100px; right: -80px; animation-delay: -6s; }
+        .orb-3 { width: 340px; height: 340px; background: var(--blob-3); top: 45%; left: 50%; animation-delay: -11s; }
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(35px, 25px) scale(1.06); }
+        }
+
+        /* Liquid Glass Container */
+        .liquid-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(185%);
+            -webkit-backdrop-filter: blur(24px) saturate(185%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            position: relative;
+        }
+        .liquid-glass::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0.35) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        [data-theme="dark"] .liquid-glass::before {
+            background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.02) 50%, rgba(255,255,255,0.12) 100%);
+        }
+
+        /* Login Screen */
+        .login-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+        .login-header { text-align: center; margin-bottom: 26px; }
+        .login-header img { height: 56px; margin-bottom: 14px; }
+        [data-theme="dark"] .login-header img { filter: brightness(0) invert(1); }
+        .login-header h2 { font-weight: 800; color: var(--brand-primary); font-size: 26px; text-transform: uppercase; letter-spacing: 0.02em; }
+        .login-container { width: 100%; max-width: 440px; padding: 38px; border-radius: 24px; }
+        .login-title { text-align: center; font-weight: 800; color: var(--text-primary); font-size: 17px; margin-bottom: 24px; letter-spacing: 0.03em; }
+        
+        .form-control, .form-select {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 3px rgba(0, 26, 114, 0.14);
+            border-color: var(--brand-primary);
+            background: var(--glass-bg-elevated);
+            color: var(--text-primary);
+        }
+        [data-theme="dark"] .form-select option, [data-theme="dark"] .form-select optgroup {
+            background: #0f172a;
+            color: #f1f5f9;
+        }
+        .form-label { font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; }
+        
+        .btn-brand {
+            background: linear-gradient(135deg, #001a72 0%, #002db3 100%);
+            color: white;
+            border-radius: 999px;
+            padding: 12px 0;
+            font-weight: 700;
+            width: 100%;
+            margin-top: 14px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 10px 24px rgba(0, 26, 114, 0.25);
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+        .btn-brand:hover { transform: translateY(-1px); color: white; box-shadow: 0 14px 28px rgba(0, 26, 114, 0.35); }
+        .login-footer { margin-top: 26px; font-size: 11px; color: var(--text-secondary); text-align: center; line-height: 1.6; font-weight: 500; border-top: 1px solid var(--table-border); padding-top: 18px; }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            max-width: 1260px;
+            margin: 30px auto 50px;
+            padding: 32px 36px;
+            border-radius: 24px;
+            display: none;
+        }
+        .dashboard-header h3 { color: var(--brand-primary); font-weight: 800; text-transform: uppercase; font-size: 22px; margin-bottom: 4px; }
+        .btn-theme-toggle {
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .toolbar-group { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .filter-date-group {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--input-bg);
+            padding: 6px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--input-border);
+        }
+        .filter-date-group input {
+            border: 1px solid var(--input-border);
+            background: transparent;
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+        .filter-label { font-size: 11px; font-weight: 800; color: var(--brand-primary); }
+
+        .admin-toolbar {
+            background: rgba(220, 38, 38, 0.08);
+            border: 1px solid rgba(220, 38, 38, 0.25);
+            border-radius: 12px;
+            padding: 6px 12px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .admin-label { font-size: 11px; font-weight: 800; color: #dc2626; letter-spacing: 0.03em; }
+        .admin-select { font-weight: 700; color: #dc2626; border-color: rgba(220, 38, 38, 0.35); border-radius: 8px; }
+
+        .archive-box {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            padding: 12px 18px;
+            border-radius: 14px;
+        }
+
+        /* Glass Table Styling */
+        .table-responsive {
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--table-border);
+            background: var(--input-bg);
+        }
+        .table { margin-bottom: 0; color: var(--text-primary); border-color: var(--table-border); }
+        .table thead th {
+            background: rgba(0, 26, 114, 0.06);
+            font-weight: 800;
+            color: var(--brand-primary);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--table-border);
+        }
+        [data-theme="dark"] .table thead th { background: rgba(255, 255, 255, 0.05); }
+        .table td {
+            vertical-align: middle;
+            font-size: 14px;
+            padding: 12px;
+            background: transparent;
+            color: var(--text-primary);
+            border-color: var(--table-border);
+        }
+        .table-hover tbody tr:hover td { background-color: var(--table-row-hover); }
+
+        .row-late td { background-color: rgba(220, 38, 38, 0.1) !important; color: #dc2626 !important; font-weight: 700 !important; }
+        [data-theme="dark"] .row-late td { color: #f87171 !important; }
+        .row-rejected td { background-color: rgba(100, 116, 139, 0.1) !important; color: var(--text-secondary) !important; }
+        .table-secondary td { background-color: rgba(0, 26, 114, 0.08) !important; color: var(--brand-primary) !important; font-weight: 800; letter-spacing: 0.02em; }
+        [data-theme="dark"] .table-secondary td { background-color: rgba(59, 130, 246, 0.14) !important; }
+
+        .badge { font-family: 'Manrope', sans-serif; font-weight: 700; padding: 6px 11px; }
+
+        /* Modal Export */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(6, 15, 38, 0.45);
+            backdrop-filter: blur(14px) saturate(160%);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+            padding: 16px;
+        }
+        .modal-box {
+            background: var(--glass-bg-elevated);
+            backdrop-filter: blur(28px) saturate(190%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            width: 100%;
+            max-width: 410px;
+            padding: 32px;
+            border-radius: 22px;
+            position: relative;
+        }
+        .modal-title { font-weight: 800; color: var(--brand-primary); font-size: 18px; margin-bottom: 16px; text-transform: uppercase; text-align: center; }
+        .close-btn { position: absolute; top: 14px; right: 18px; font-size: 24px; cursor: pointer; color: var(--text-secondary); line-height: 1; }
     </style>
 </head>
 <body>
+
+<div class="ambient-canvas">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+</div>
 
 <div class="login-wrapper" id="loginScreen">
     <div class="login-header">
@@ -55,7 +269,10 @@
         <h2>HỆ THỐNG QUẢN TRỊ CHẤM CÔNG</h2>
     </div>
 
-    <div class="login-container">
+    <div class="login-container liquid-glass">
+        <div class="d-flex justify-content-end mb-2">
+            <button type="button" class="btn-theme-toggle" id="themeToggleLogin" onclick="toggleTheme()">Giao diện tối</button>
+        </div>
         <div class="login-title">ĐĂNG NHẬP NỘI BỘ</div>
         <form id="loginForm">
             <input type="hidden" name="action" value="login">
@@ -71,22 +288,24 @@
         </form>
 
         <div class="login-footer">
-            Hệ thống quản lý dành cho leader thực hiện quá trình duyệt chấm công.<br>
-            Vui lòng đăng nhập bằng email để đồng bộ với phòng Hành chính nhân sự.
+            Hệ thống quản lý dành cho cấp quản lý thực hiện duyệt chấm công.<br>
+            Vui lòng đăng nhập bằng email để đồng bộ với phòng Hành chính Nhân sự.
         </div>
     </div>
 </div>
 
-<div class="container dashboard-container" id="dashboardScreen">
+<div class="container dashboard-container liquid-glass" id="dashboardScreen">
     <div class="d-flex justify-content-between align-items-center mb-4 dashboard-header flex-wrap gap-3">
         <div>
             <h3>DANH SÁCH ĐƠN CHỜ DUYỆT</h3>
-            <p class="mb-0 text-muted">Xin chào, <span id="userName" class="fw-bold" style="color: #001a72;"></span> <span id="userRole" class="text-danger fw-bold"></span></p>
+            <p class="mb-0" style="color: var(--text-secondary); font-size: 14px;">Xin chào, <span id="userName" class="fw-bold" style="color: var(--brand-primary);"></span> <span id="userRole" class="text-danger fw-bold"></span></p>
         </div>
         
         <div class="toolbar-group">
+            <button type="button" class="btn-theme-toggle" id="themeToggleDash" onclick="toggleTheme()">Giao diện tối</button>
+
             <div id="adminSwitcher" class="admin-toolbar" style="display:none;">
-                <span class="admin-label">👑 ADMIN:</span>
+                <span class="admin-label">ADMIN:</span>
                 <select id="adminRoleSelect" class="form-select form-select-sm admin-select" onchange="switchAdminRole()">
                 </select>
             </div>
@@ -98,13 +317,13 @@
                 <input type="date" id="filterEndDate" onchange="renderTable()">
             </div>
 
-            <select id="deptFilter" class="form-select form-select-sm" style="display:none; min-width: 150px; font-weight: 600; border-color: #001a72; color: #001a72;" onchange="renderTable()">
+            <select id="deptFilter" class="form-select form-select-sm" style="display:none; min-width: 155px; font-weight: 600;" onchange="renderTable()">
                 <option value="ALL">Tất cả phòng ban</option>
             </select>
             
-            <button id="btnOpenExport" class="btn btn-primary btn-sm fw-bold px-3" style="border-radius: 20px; background-color: #001a72; border:none; display:none;" onclick="openExportModal()">🖨️ Xuất báo cáo PDF</button>
+            <button id="btnOpenExport" class="btn btn-primary btn-sm fw-bold px-3" style="border-radius: 999px; background: linear-gradient(135deg, #001a72 0%, #002db3 100%); border:none; display:none; padding: 7px 16px;" onclick="openExportModal()">Xuất báo cáo PDF</button>
 
-            <button class="btn btn-outline-danger btn-sm fw-bold px-3" style="border-radius: 20px;" onclick="logout()">Đăng xuất</button>
+            <button class="btn btn-outline-danger btn-sm fw-bold px-3" style="border-radius: 999px; padding: 6px 16px;" onclick="logout()">Đăng xuất</button>
         </div>
     </div>
 
@@ -112,8 +331,8 @@
     </div>
     
     <div class="table-responsive">
-        <table class="table table-bordered table-hover">
-            <thead class="table-light">
+        <table class="table table-hover">
+            <thead>
                 <tr>
                     <th>Họ tên</th>
                     <th>Mã NV</th>
@@ -128,29 +347,49 @@
             </tbody>
         </table>
     </div>
-    <div id="loadingText" class="text-center text-muted fw-bold my-4" style="display: none;">Đang tải dữ liệu...</div>
+    <div id="loadingText" class="text-center fw-bold my-4" style="display: none; color: var(--text-secondary);">Đang tải dữ liệu...</div>
 </div>
 
 <div class="modal-overlay" id="exportModal">
     <div class="modal-box">
         <span class="close-btn" onclick="closeExportModal()">&times;</span>
         <div class="modal-title">XUẤT BÁO CÁO PDF</div>
-        <p class="text-muted text-center" style="font-size: 13px;">Hệ thống sẽ gom tự động <strong>2 phiếu trên 1 tờ A4</strong> (kích thước A5) để tiết kiệm giấy.</p>
+        <p class="text-center" style="font-size: 13px; color: var(--text-secondary);">Hệ thống tự động sắp xếp <strong>2 phiếu trên 1 trang A4</strong> (khổ A5) để tối ưu in ấn.</p>
         <div class="mb-3 mt-4">
             <label class="form-label fw-bold">Chọn tháng cần xuất dữ liệu:</label>
-            <select id="monthSelect" class="form-select border-primary fw-bold" style="color: #001a72;"></select>
+            <select id="monthSelect" class="form-select fw-bold"></select>
         </div>
-        <button class="btn-brand mt-2" id="btnDownloadPDF" onclick="generatePDF()">⬇️ TẢI XUỐNG NGAY</button>
+        <button class="btn-brand mt-2" id="btnDownloadPDF" onclick="generatePDF()">TẢI XUỐNG NGAY</button>
     </div>
 </div>
 
 <script>
-    // DÁN LINK API WEB APP CỦA BẠN VÀO ĐÂY
     const scriptURL = 'https://script.google.com/macros/s/AKfycbxiSMKHNSSRaJu5w_AYq07v_a-lb3eTeo0UXNJjLF8bi8KxQ5zw3h4kIzOqmZck01ty/exec';
     
     let globalData = []; 
     let currentUserRole = ""; 
     let activeArchiveMonth = null; 
+
+    /* Chuyển đổi giao diện Sáng / Tối */
+    function updateThemeButtons(theme) {
+        const label = theme === 'dark' ? 'Giao diện sáng' : 'Giao diện tối';
+        const b1 = document.getElementById('themeToggleLogin');
+        const b2 = document.getElementById('themeToggleDash');
+        if (b1) b1.innerText = label;
+        if (b2) b2.innerText = label;
+    }
+    function toggleTheme() {
+        const html = document.documentElement;
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('avh_theme', next);
+        updateThemeButtons(next);
+    }
+    (function initTheme() {
+        const saved = localStorage.getItem('avh_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', saved);
+        updateThemeButtons(saved);
+    })();
 
     document.getElementById('loginForm').addEventListener('submit', function(e) {
         e.preventDefault();
@@ -215,7 +454,7 @@
                     const roleUpper = m.role.toUpperCase(); 
                     if (roleUpper.includes("GĐKD")) gdkdGroup.appendChild(opt);
                     else if (roleUpper.includes("TPKD")) tpkdGroup.appendChild(opt);
-                    else otherGroup.appendChild(opt); // Tự động nạp tài khoản VIEWER vào nhóm này
+                    else otherGroup.appendChild(opt);
                 });
 
                 if (gdkdGroup.children.length > 0) select.appendChild(gdkdGroup);
@@ -254,7 +493,6 @@
             document.getElementById('userRole').innerText = `(${user.role}${user.phongBan ? ' - ' + user.phongBan : ''})`;
             document.getElementById('userRole').className = "text-muted"; 
 
-            // HIỂN THỊ BỘ LỌC PHÒNG CHO QUYỀN MỚI
             if(user.role === 'HCNS' || user.role.includes('GĐKD') || user.role === 'VIEWER') {
                 document.getElementById('deptFilter').style.display = 'block';
             }
@@ -277,7 +515,6 @@
         currentUserRole = spoofedRole;
         document.getElementById('userRole').innerText = `(Đang mô phỏng quyền: ${spoofedRole} ${spoofedPhongBan ? '- ' + spoofedPhongBan : ''})`;
 
-        // ÁP DỤNG QUYỀN TƯƠNG TỰ CHO BỘ LỌC KHI MÔ PHỎNG
         document.getElementById('deptFilter').style.display = (spoofedRole === 'HCNS' || spoofedRole.includes('GĐKD') || spoofedRole === 'VIEWER') ? 'block' : 'none';
         document.getElementById('dateFilterWrapper').style.display = (spoofedRole === 'HCNS') ? 'flex' : 'none';
         document.getElementById('btnOpenExport').style.display = (spoofedRole === 'HCNS') ? 'block' : 'none';
@@ -409,16 +646,16 @@
 
         container.style.setProperty('display', 'flex', 'important');
         
-        let html = `<span class="fw-bold text-muted me-2" style="font-size:13px;">🗄️ KHO LƯU TRỮ:</span>`;
+        let html = `<span class="fw-bold me-2" style="font-size:12px; color: var(--text-secondary);">KHO LƯU TRỮ:</span>`;
         const activeMainClass = (activeArchiveMonth === null) ? 'btn-primary' : 'btn-outline-primary';
-        const activeMainStyle = (activeArchiveMonth === null) ? 'background-color:#001a72; border:none;' : 'color:#001a72; border-color:#001a72;';
+        const activeMainStyle = (activeArchiveMonth === null) ? 'background-color:#001a72; border:none;' : '';
         
-        html += `<button class="btn btn-sm ${activeMainClass} fw-bold px-3 me-2" style="border-radius:20px; ${activeMainStyle}" onclick="selectArchiveMonth(null)">📋 Bảng công hiện tại</button>`;
+        html += `<button class="btn btn-sm ${activeMainClass} fw-bold px-3 me-2" style="border-radius:999px; ${activeMainStyle}" onclick="selectArchiveMonth(null)">Bảng công hiện tại</button>`;
 
         sortedMonths.forEach(my => {
             const isActive = (activeArchiveMonth === my);
             const btnClass = isActive ? 'btn-danger' : 'btn-outline-secondary';
-            html += `<button class="btn btn-sm ${btnClass} fw-bold px-3" style="border-radius:20px;" onclick="selectArchiveMonth('${my}')">Tháng ${my}</button>`;
+            html += `<button class="btn btn-sm ${btnClass} fw-bold px-3" style="border-radius:999px;" onclick="selectArchiveMonth('${my}')">Tháng ${my}</button>`;
         });
 
         container.innerHTML = html;
@@ -436,7 +673,7 @@
         renderArchiveButtons();
 
         if(globalData.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Hiện không có đơn nào cần duyệt!</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Hiện không có đơn nào cần duyệt.</td></tr>';
             return;
         }
 
@@ -448,7 +685,6 @@
             filteredData = filteredData.filter(item => !isMonthArchived(getMonthYear(item.ngay)));
         }
 
-        // ÁP DỤNG QUYỀN MỚI: CHO PHÉP NHÓM LỌC NẾU CÓ NHIỀU PHÒNG
         if (currentUserRole === 'HCNS' || currentUserRole.includes('GĐKD') || currentUserRole === 'VIEWER') {
             const selectedDept = document.getElementById('deptFilter').value;
             if (selectedDept !== 'ALL') filteredData = filteredData.filter(item => item.phongBan === selectedDept);
@@ -467,7 +703,7 @@
             }
 
             if(filteredData.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Không có dữ liệu trong mục này!</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Không có dữ liệu trong mục này.</td></tr>';
                 return;
             }
 
@@ -481,13 +717,13 @@
             for (const [dept, items] of Object.entries(groupedData)) {
                 const headerRow = document.createElement('tr');
                 headerRow.className = 'table-secondary';
-                headerRow.innerHTML = `<td colspan="7" class="text-center">📂 DANH SÁCH PHÒNG: ${dept}</td>`;
+                headerRow.innerHTML = `<td colspan="7" class="text-center">DANH SÁCH PHÒNG: ${dept}</td>`;
                 tbody.appendChild(headerRow);
                 items.forEach(item => drawRow(item, tbody));
             }
         } else {
             if(filteredData.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Không có dữ liệu trong mục này!</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Không có dữ liệu trong mục này.</td></tr>';
                 return;
             }
             filteredData.forEach(item => drawRow(item, tbody));
@@ -505,12 +741,12 @@
             tr.classList.add('row-rejected');
         } else if (isLate) {
             tr.classList.add('row-late'); 
-            noteHtml = `<br><span style="font-size: 11px; color: #fff; font-weight: 800; background: #c90000; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 5px;">⚠️ NỘP TRỄ HẠN</span>`;
+            noteHtml = `<br><span style="font-size: 11px; color: #fff; font-weight: 800; background: #dc2626; padding: 2px 7px; border-radius: 6px; display: inline-block; margin-top: 5px;">NỘP TRỄ HẠN</span>`;
         }
 
         let linkAnhHtml = "";
         if (item.linkAnh && item.linkAnh.startsWith("http")) {
-            linkAnhHtml = `<br><a href="${item.linkAnh}" target="_blank" class="badge bg-info text-dark mt-2" style="text-decoration:none; font-size: 11px; padding: 4px 8px;">🖼️ Xem ảnh</a>`;
+            linkAnhHtml = `<br><a href="${item.linkAnh}" target="_blank" class="badge bg-info text-dark mt-2" style="text-decoration:none; font-size: 11px; padding: 4px 10px; border-radius: 999px;">Xem ảnh minh chứng</a>`;
         }
 
         const submitDateObj = new Date(getSubmitTimeMs(item.id));
@@ -518,44 +754,43 @@
 
         let btnHtml = "";
         
-        // CHỈ THỊ GIAO DIỆN NÚT BẤM CHO TÀI KHOẢN "VIEWER"
         if (currentUserRole === "VIEWER") {
-            btnHtml = `<span class="badge bg-light text-secondary border" style="border-radius: 20px;">👁️ Chỉ xem</span>`;
+            btnHtml = `<span class="badge bg-light text-secondary border" style="border-radius: 999px;">Chỉ xem</span>`;
         } 
         else if (currentUserRole !== "HCNS") {
             btnHtml = `
                 <div class="d-flex gap-2 flex-wrap">
-                    <button class="btn btn-sm btn-primary fw-bold px-3" style="border-radius: 20px; background-color: #001a72; border:none;" onclick="approveRequest('${item.id}', this)">Xác nhận</button>
-                    <button class="btn btn-sm btn-danger fw-bold px-3" style="border-radius: 20px;" onclick="rejectRequest('${item.id}', this)">Từ chối</button>
+                    <button class="btn btn-sm btn-primary fw-bold px-3" style="border-radius: 999px; background-color: #001a72; border:none;" onclick="approveRequest('${item.id}', this)">Xác nhận</button>
+                    <button class="btn btn-sm btn-danger fw-bold px-3" style="border-radius: 999px;" onclick="rejectRequest('${item.id}', this)">Từ chối</button>
                 </div>
             `;
         } 
         else {
             if (item.trangThai === "Từ chối" || item.trangThai === "HCNS Trả lại") {
-                btnHtml = `<span class="badge bg-secondary" style="border-radius: 20px;">${item.trangThai}</span>`;
+                btnHtml = `<span class="badge bg-secondary" style="border-radius: 999px;">${item.trangThai}</span>`;
             } else if (item.trangThai === "Đã hoàn thành") {
                 btnHtml = `
                     <div class="d-flex gap-2 flex-wrap">
-                        <span class="badge bg-success" style="border-radius: 20px; display: flex; align-items: center;">Hoàn thành</span>
-                        <button class="btn btn-sm btn-outline-danger fw-bold px-2" style="border-radius: 20px; font-size: 11px;" onclick="returnRequest('${item.id}', this)">Trả lại đơn</button>
+                        <span class="badge bg-success" style="border-radius: 999px; display: flex; align-items: center;">Hoàn thành</span>
+                        <button class="btn btn-sm btn-outline-danger fw-bold px-2" style="border-radius: 999px; font-size: 11px;" onclick="returnRequest('${item.id}', this)">Trả lại đơn</button>
                     </div>
                 `;
             } else {
-                btnHtml = `<span class="badge bg-success" style="border-radius: 20px;">${item.trangThai}</span>`;
+                btnHtml = `<span class="badge bg-success" style="border-radius: 999px;">${item.trangThai}</span>`;
             }
         }
 
         let statusBadge = "";
-        if (item.trangThai === "Từ chối") statusBadge = `<span class="badge bg-danger" style="border-radius: 20px;">Từ chối</span>`;
-        else if (item.trangThai === "HCNS Trả lại") statusBadge = `<span class="badge bg-secondary" style="border-radius: 20px;">HCNS Trả lại</span>`;
-        else statusBadge = `<span class="badge bg-warning text-dark" style="border-radius: 20px;">${item.trangThai}</span>`;
+        if (item.trangThai === "Từ chối") statusBadge = `<span class="badge bg-danger" style="border-radius: 999px;">Từ chối</span>`;
+        else if (item.trangThai === "HCNS Trả lại") statusBadge = `<span class="badge bg-secondary" style="border-radius: 999px;">HCNS Trả lại</span>`;
+        else statusBadge = `<span class="badge bg-warning text-dark" style="border-radius: 999px;">${item.trangThai}</span>`;
 
         tr.innerHTML = `
-            <td>${item.name}</td>
-            <td>${item.maNV}</td>
+            <td class="fw-semibold">${item.name}</td>
+            <td><span class="fw-bold">${item.maNV}</span></td>
             <td>
-                <span style="font-weight: 800; font-size: 15px;">${displayDate}</span><br>
-                <span style="font-size: 11px; opacity: 0.8;">(Nộp: ${submitTimeStr})</span>
+                <span style="font-weight: 800; font-size: 14px;">${displayDate}</span><br>
+                <span style="font-size: 11px; opacity: 0.75;">Nộp: ${submitTimeStr}</span>
                 ${noteHtml}
             </td>
             <td><span style="font-weight: 700;">${displayTime}</span></td>
@@ -626,8 +861,8 @@
             .then(data => {
                 if(data.status === "success") {
                     tr.classList.add('row-rejected');
-                    tr.querySelector('.status-col').innerHTML = `<span class="badge bg-secondary" style="border-radius: 20px;">HCNS Trả lại</span>`;
-                    tr.querySelector('.action-col').innerHTML = `<span class="badge bg-secondary" style="border-radius: 20px;">HCNS Trả lại</span>`;
+                    tr.querySelector('.status-col').innerHTML = `<span class="badge bg-secondary" style="border-radius: 999px;">HCNS Trả lại</span>`;
+                    tr.querySelector('.action-col').innerHTML = `<span class="badge bg-secondary" style="border-radius: 999px;">HCNS Trả lại</span>`;
                     tr.style.opacity = '1';
                 } else { alert("Lỗi máy chủ!"); window.location.reload(); }
             }).catch(err => { alert("Lỗi mạng!"); window.location.reload(); });
@@ -689,7 +924,7 @@
 
         if (dataToExport.length === 0) {
             alert("Không có dữ liệu hợp lệ để xuất báo cáo PDF cho tháng này!");
-            btn.innerText = "⬇️ TẢI XUỐNG NGAY"; btn.disabled = false;
+            btn.innerText = "TẢI XUỐNG NGAY"; btn.disabled = false;
             return;
         }
 
@@ -762,14 +997,14 @@
 
             await worker.save();
 
-            btn.innerText = "⬇️ TẢI XUỐNG NGAY"; 
+            btn.innerText = "TẢI XUỐNG NGAY"; 
             btn.disabled = false;
             document.body.removeChild(wrapper); 
             closeExportModal();
         } catch (error) {
             console.error(error);
             alert("Có lỗi xảy ra khi tạo PDF. Vui lòng thử lại.");
-            btn.innerText = "⬇️ TẢI XUỐNG NGAY"; 
+            btn.innerText = "TẢI XUỐNG NGAY"; 
             btn.disabled = false;
             if(wrapper.parentNode) document.body.removeChild(wrapper);
         }
