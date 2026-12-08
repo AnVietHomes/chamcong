@@ -642,8 +642,8 @@
     <div class="modal-box text-center" style="max-width: 420px; padding: 36px 28px;">
         <span class="close-btn" onclick="closeCustomAlert()">&times;</span>
         
-        <!-- Nhãn dán red.png cho thông báo nộp muộn -->
-        <img id="customAlertSticker" src="red.png" alt="Thông báo" style="display: none; width: 96px; height: auto; margin: 0 auto 14px auto; object-fit: contain;">
+        <!-- Nhãn dán động (yellow.png / red.png) -->
+        <img id="customAlertSticker" src="" alt="Thông báo" style="display: none; width: 96px; height: auto; margin: 0 auto 14px auto; object-fit: contain;">
         
         <div id="customAlertTitle" style="font-size: 19px; font-weight: 800; margin-bottom: 14px; text-transform: uppercase;"></div>
         <div id="customAlertMessage" style="font-size: 14px; font-weight: 600; line-height: 1.55; margin-bottom: 24px; color: var(--text-secondary);"></div>
@@ -692,6 +692,10 @@
     function handleBannerFallback(img) {
         if (!img.dataset.triedPng) {
             img.dataset.triedPng = 'true';
+            img.onerror = function() {
+                this.style.display = 'none';
+                document.getElementById('heroBannerFallback').style.display = 'flex';
+            };
             img.src = 'banner.png';
         } else {
             img.style.display = 'none';
@@ -733,16 +737,22 @@
     let isWebcamCaptured = false; 
     let finalProcessedDataUrl = ""; 
 
-    function showCustomAlert(title, msg, color, showSticker = false) {
-    const stickerEl = document.getElementById('customAlertSticker');
-    if (stickerEl) {
-        stickerEl.style.display = showSticker ? 'block' : 'none';
+    function showCustomAlert(title, msg, color, stickerFile = "") {
+        const stickerEl = document.getElementById('customAlertSticker');
+        if (stickerEl) {
+            if (stickerFile) {
+                stickerEl.src = stickerFile;
+                stickerEl.style.display = 'block';
+            } else {
+                stickerEl.style.display = 'none';
+                stickerEl.src = "";
+            }
+        }
+        document.getElementById('customAlertTitle').innerText = title;
+        document.getElementById('customAlertTitle').style.color = color; 
+        document.getElementById('customAlertMessage').innerText = msg;
+        document.getElementById('customAlertModal').style.display = 'flex';
     }
-    document.getElementById('customAlertTitle').innerText = title;
-    document.getElementById('customAlertTitle').style.color = color; 
-    document.getElementById('customAlertMessage').innerText = msg;
-    document.getElementById('customAlertModal').style.display = 'flex';
-}
 
     function closeCustomAlert() {
         document.getElementById('customAlertModal').style.display = 'none';
@@ -1006,7 +1016,7 @@
                 submitBtn.style.color = "#fff";
                 
                 if(isLate) {
-                    showCustomAlert("CẢNH BÁO NỘP TRỄ HẠN", "Nộp phiếu thành công, nhưng do đã quá thời hạn 5 ngày theo quy định nên phiếu của bạn có thể bị HCNS trả lại hoặc không phê duyệt.", "#d97706", true);
+                    showCustomAlert("CẢNH BÁO NỘP TRỄ HẠN", "Nộp phiếu thành công, nhưng do đã quá thời hạn 5 ngày theo quy định nên phiếu của bạn có thể bị HCNS trả lại hoặc không phê duyệt.", "#d97706", "yellow.png");
                 } else {
                     showCustomAlert("XÁC MINH HOÀN TẤT", "Đã gửi phiếu chấm công và tải ảnh thành công!", "#059669"); 
                 }
@@ -1045,7 +1055,8 @@
         const nowMonths = now.getFullYear() * 12 + now.getMonth();
 
         if (selMonths < nowMonths && now.getDate() > 3) {
-            showCustomAlert("YÊU CẦU BỊ TỪ CHỐI", "Đã quá hạn nộp phiếu chấm công bổ sung.", "#dc2626", true); return; 
+            showCustomAlert("YÊU CẦU BỊ TỪ CHỐI", "Đã quá hạn nộp phiếu chấm công bổ sung.", "#dc2626", "red.png"); 
+            return; 
         }
 
         const diffTime = todayDate.getTime() - selDate.getTime();
