@@ -5,21 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cổng Duyệt Chấm Công - An Việt Homes</title>
     <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="An Việt Homes" />
-  <meta property="og:title" content="Cổng Duyệt Chấm Công - An Việt Homes" />
-  <meta property="og:description" content="Web phê duyệt phiếu chấm công online nội bộ An Việt Homes." />
-  <meta property="og:url" content="https://chamcong.anviethomes.com.vn/" />
-  <meta property="og:image" content="https://chamcong.anviethomes.com.vn/thumb2.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Cổng Duyệt Chấm Công - An Việt Homes" />
-  <meta name="twitter:description" content="Web phê duyệt phiếu chấm công online nội bộ An Việt Homes." />
-  <meta name="twitter:image" content="https://chamcong.anviethomes.com.vn/thumb2.jpg" />
+    <meta property="og:site_name" content="An Việt Homes" />
+    <meta property="og:title" content="Cổng Duyệt Chấm Công - An Việt Homes" />
+    <meta property="og:description" content="Web phê duyệt phiếu chấm công online nội bộ An Việt Homes." />
+    <meta property="og:url" content="https://chamcong.anviethomes.com.vn/" />
+    <meta property="og:image" content="https://chamcong.anviethomes.com.vn/thumb2.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cổng Duyệt Chấm Công - An Việt Homes" />
+    <meta name="twitter:description" content="Web phê duyệt phiếu chấm công online nội bộ An Việt Homes." />
+    <meta name="twitter:image" content="https://chamcong.anviethomes.com.vn/thumb2.jpg" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- admin3: Excel library is loaded only when requested. -->
     
     <style>
         :root {
@@ -151,6 +152,23 @@
             cursor: pointer;
         }
         .btn-brand:hover { transform: translateY(-1px); color: white; box-shadow: 0 14px 28px rgba(0, 26, 114, 0.35); }
+        
+        .btn-excel {
+            background: linear-gradient(135deg, #047857 0%, #059669 100%);
+            color: white;
+            border-radius: 999px;
+            padding: 12px 0;
+            font-weight: 700;
+            width: 100%;
+            margin-top: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 10px 24px rgba(5, 150, 105, 0.25);
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+        .btn-excel:hover { transform: translateY(-1px); color: white; box-shadow: 0 14px 28px rgba(5, 150, 105, 0.35); }
+        .btn-excel:disabled, .btn-brand:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
         .login-footer { margin-top: 26px; font-size: 11px; color: var(--text-secondary); text-align: center; line-height: 1.6; font-weight: 500; border-top: 1px solid var(--table-border); padding-top: 18px; }
 
         /* Dashboard Layout */
@@ -305,7 +323,9 @@
             border: 1px solid var(--glass-border);
             box-shadow: var(--glass-shadow);
             width: 100%;
-            max-width: 410px;
+            max-width: 430px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
             padding: 32px;
             border-radius: 22px;
             position: relative;
@@ -381,8 +401,9 @@
                     <option value="ALL">Tất cả phòng ban</option>
                 </select>
                 
-                <button id="btnOpenExport" class="btn btn-primary btn-sm fw-bold px-3" style="border-radius: 999px; background: linear-gradient(135deg, #001a72 0%, #002db3 100%); border:none; display:none; padding: 7px 16px;" onclick="openExportModal()">Xuất báo cáo PDF</button>
+                <button id="btnOpenExport" class="btn btn-primary btn-sm fw-bold px-3" style="border-radius: 999px; background: linear-gradient(135deg, #001a72 0%, #002db3 100%); border:none; display:none; padding: 7px 16px;" onclick="openExportModal()">Xuất báo cáo</button>
 
+                <button id="btnRefreshData" type="button" class="btn btn-outline-primary btn-sm fw-bold px-3" style="border-radius:999px;" onclick="refreshData()">Tải lại dữ liệu</button>
                 <button class="btn btn-outline-danger btn-sm fw-bold px-3" style="border-radius: 999px; padding: 6px 16px;" onclick="logout()">Đăng xuất</button>
             </div>
         </div>
@@ -407,20 +428,34 @@
                 </tbody>
             </table>
         </div>
-        <div id="loadingText" class="text-center fw-bold my-4" style="display: none; color: var(--text-secondary);">Đang tải dữ liệu...</div>
+        <div id="loadingText" role="status" aria-live="polite" class="text-center fw-bold my-4" style="display: none; color: var(--text-secondary);">Đang tải dữ liệu...</div>
     </div>
 </div>
 
 <div class="modal-overlay" id="exportModal">
     <div class="modal-box">
         <span class="close-btn" onclick="closeExportModal()">&times;</span>
-        <div class="modal-title">XUẤT BÁO CÁO PDF</div>
-        <p class="text-center" style="font-size: 13px; color: var(--text-secondary);">Hệ thống tự động sắp xếp <strong>2 phiếu trên 1 trang A4</strong> (khổ A5) để tối ưu in ấn.</p>
+        <div class="modal-title">XUẤT BÁO CÁO CHẤM CÔNG</div>
+        <p class="text-center" style="font-size: 13px; color: var(--text-secondary);">Xuất bảng tổng hợp file <strong>Excel (.xlsx)</strong> hoặc <strong>PDF</strong> (sắp xếp 2 phiếu/trang A4).</p>
         <div class="mb-3 mt-4">
             <label class="form-label fw-bold">Chọn tháng cần xuất dữ liệu:</label>
             <select id="monthSelect" class="form-select fw-bold"></select>
+            <div id="reportDataWarning" role="status" style="font-size:12px; color:#dc2626; margin-top:6px;"></div>
         </div>
-        <button class="btn-brand mt-2" id="btnDownloadPDF" onclick="generatePDF()">TẢI XUỐNG NGAY</button>
+        <div class="mb-2">
+            <label class="form-label" for="excelScope">Phạm vi Excel:</label>
+            <select id="excelScope" class="form-select form-select-sm">
+                <option value="ALL">Toàn bộ dữ liệu tháng được chọn</option>
+                <option value="FILTERED">Theo lọc phòng ban và ngày nộp</option>
+            </select>
+        </div>
+        <div class="form-check mb-2" style="font-size:13px;">
+            <input class="form-check-input" type="checkbox" id="excelCompletedOnly">
+            <label class="form-check-label" for="excelCompletedOnly">Excel: Chỉ xuất phiếu đã hoàn thành (chốt công)</label>
+        </div>
+        <p style="font-size:11px; color:var(--text-secondary); margin-bottom:4px;">Số phiếu cạnh tháng là tổng trước khi áp dụng lựa chọn Excel. Mặc định Excel và PDF loại phiếu Từ chối/HCNS Trả lại, nhưng vẫn gồm phiếu chưa hoàn thành. PDF luôn xuất toàn bộ tháng như trước. Tháng căn cứ vào ngày phát sinh.</p>
+        <button class="btn-excel" id="btnDownloadExcel" onclick="generateExcel()">TẢI FILE EXCEL (.XLSX)</button>
+        <button class="btn-brand" id="btnDownloadPDF" onclick="generatePDF()">TẢI FILE PDF</button>
     </div>
 </div>
 
@@ -429,7 +464,80 @@
     
     let globalData = []; 
     let currentUserRole = ""; 
-    let activeArchiveMonth = null; 
+    let activeArchiveMonth = null;
+    let dataState = 'idle';
+    let dataRequestId = 0;
+    let dataController = null;
+    let lastDataUser = null;
+    let pendingMutation = false;
+    let exportBusy = false;
+    let excelLibraryPromise = null;
+    const REQUEST_TIMEOUT = 90000;
+
+    const el = id => document.getElementById(id);
+    const asText = value => value == null ? '' : String(value);
+    function escapeHTML(value) {
+        return asText(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function safeHttpURL(value) {
+        try {
+            const url = new URL(asText(value));
+            return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+        } catch (_) { return ''; }
+    }
+    function readUser() {
+        try {
+            const user = JSON.parse(localStorage.getItem('user'));
+            return user && typeof user.role === 'string' && user.role ? user : null;
+        } catch (_) { return null; }
+    }
+    async function postAPI(body, controller = new AbortController()) {
+        const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
+        try {
+            const response = await fetch(scriptURL, { method: 'POST', body, signal: controller.signal });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return await response.json();
+        } finally { clearTimeout(timer); }
+    }
+    function syncControls() {
+        const busy = pendingMutation || exportBusy;
+        el('btnOpenExport').disabled = dataState !== 'ready' || busy || currentUserRole !== 'HCNS';
+        el('btnRefreshData').disabled = dataState === 'loading' || busy;
+        el('adminRoleSelect').disabled = busy;
+        ['deptFilter','filterStartDate','filterEndDate'].forEach(id => { el(id).disabled = dataState !== 'ready' || busy; });
+        ['btnDownloadExcel','btnDownloadPDF','monthSelect','excelScope','excelCompletedOnly'].forEach(id => { el(id).disabled = dataState !== 'ready' || busy; });
+        el('archiveContainer').querySelectorAll('button').forEach(b => b.disabled = dataState !== 'ready' || busy);
+        el('tableBody').querySelectorAll('button').forEach(b => b.disabled = dataState !== 'ready' || busy);
+    }
+    function showDataMessage(message, isError = false) {
+        const node = el('loadingText');
+        node.innerText = message;
+        node.style.display = message ? 'block' : 'none';
+        node.style.color = isError ? '#dc2626' : 'var(--text-secondary)';
+    }
+    function canExport() { return currentUserRole === 'HCNS' && dataState === 'ready' && !pendingMutation && !exportBusy; }
+    function loadExcelLibrary() {
+        if (window.XLSX && window.XLSX.utils && typeof window.XLSX.writeFile === 'function') return Promise.resolve(window.XLSX);
+        if (excelLibraryPromise) return excelLibraryPromise;
+        excelLibraryPromise = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+            script.async = true;
+            let settled = false;
+            const finish = error => {
+                if (settled) return;
+                settled = true; clearTimeout(timer);
+                script.onload = script.onerror = null;
+                if (error) { script.remove(); reject(error); }
+                else resolve(window.XLSX);
+            };
+            const timer = setTimeout(() => finish(new Error('Quá thời gian tải thư viện Excel')), 20000);
+            script.onload = () => finish(window.XLSX && window.XLSX.utils && typeof window.XLSX.writeFile === 'function' ? null : new Error('Thư viện Excel không hợp lệ'));
+            script.onerror = () => finish(new Error('Không tải được thư viện Excel'));
+            document.head.appendChild(script);
+        }).catch(error => { excelLibraryPromise = null; throw error; });
+        return excelLibraryPromise;
+    } 
 
     /* Chuyển đổi giao diện Sáng / Tối */
     function updateThemeButtons(theme) {
@@ -460,8 +568,7 @@
 
         const formData = new URLSearchParams(new FormData(this));
 
-        fetch(scriptURL, { method: 'POST', body: formData })
-            .then(res => res.json())
+        postAPI(formData)
             .then(data => {
                 if(data.status === "success") {
                     localStorage.setItem('user', JSON.stringify(data));
@@ -479,8 +586,8 @@
     });
 
     function showDashboard() {
-        const user = JSON.parse(localStorage.getItem('user'));
-        if(!user) return;
+        const user = readUser();
+        if(!user) { localStorage.removeItem('user'); return; }
 
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('dashboardScreen').style.display = 'block';
@@ -567,7 +674,7 @@
 
     function switchAdminRole() {
         const selectEl = document.getElementById('adminRoleSelect');
-        if (!selectEl || !selectEl.value) return; 
+        if (!selectEl || !selectEl.value || pendingMutation || exportBusy) return; 
         
         const val = selectEl.value.split('|');
         const spoofedRole = val[0];
@@ -588,69 +695,87 @@
         fetchData({ role: spoofedRole, phongBan: spoofedPhongBan });
     }
 
-    function fetchData(userObj) {
-        document.getElementById('loadingText').style.display = 'block';
-        document.getElementById('tableBody').innerHTML = '';
-
-        const formData = new FormData();
-        formData.append('action', 'getData');
-        formData.append('role', userObj.role);
-        formData.append('phongBan', userObj.phongBan || "");
-
-        fetch(scriptURL, { method: 'POST', body: new URLSearchParams(formData) })
-            .then(res => res.json())
-            .then(data => {
-                document.getElementById('loadingText').style.display = 'none';
-                if(data.status === "success") {
-                    globalData = data.data; 
-                    if(userObj.role === 'HCNS' || userObj.role.includes('GĐKD') || userObj.role === 'VIEWER') populateDeptFilter(globalData);
-                    renderTable();
-                }
-            });
-    }
-
-    function getSubmitTimeMs(id) { return parseInt(id.replace("PC", "")); }
-
-    function formatDisplayDate(dateStr) {
-        if (!dateStr) return "";
-        if (dateStr.includes('T')) dateStr = dateStr.split('T')[0];
-        if (dateStr.includes('/')) {
-            const parts = dateStr.split('/');
-            return `${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${parts[2]}`; 
-        } else if (dateStr.includes('-')) {
-            const parts = dateStr.split('-');
-            if (parts[0].length === 4) return `${parts[2].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${parts[0]}`;
-            return `${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${parts[2]}`;
+    async function fetchData(userObj) {
+        if (pendingMutation || exportBusy) return;
+        const requestId = ++dataRequestId;
+        if (dataController) dataController.abort();
+        const controller = new AbortController();
+        dataController = controller;
+        lastDataUser = { role: userObj.role, phongBan: userObj.phongBan || '' };
+        globalData = [];
+        dataState = 'loading';
+        el('tableBody').innerHTML = '';
+        el('archiveContainer').style.setProperty('display', 'none', 'important');
+        closeExportModal();
+        showDataMessage('Đang tải dữ liệu...');
+        syncControls();
+        try {
+            const body = new URLSearchParams({ action:'getData', role:lastDataUser.role, phongBan:lastDataUser.phongBan });
+            const data = await postAPI(body, controller);
+            if (requestId !== dataRequestId) return;
+            if (data.status !== 'success' || !Array.isArray(data.data)) throw new Error('Dữ liệu máy chủ không hợp lệ');
+            if (data.data.some(item => !item || typeof item !== 'object' || Array.isArray(item))) throw new Error('Có dòng dữ liệu không hợp lệ');
+            globalData = data.data;
+            if (userObj.role === 'HCNS' || userObj.role.includes('GĐKD') || userObj.role === 'VIEWER') populateDeptFilter(globalData);
+            if (activeArchiveMonth && !globalData.some(item => getMonthYear(item.ngay) === activeArchiveMonth)) activeArchiveMonth = null;
+            dataState = 'ready';
+            renderTable();
+            showDataMessage('');
+        } catch (error) {
+            if (requestId !== dataRequestId) return;
+            console.error('getData:', error);
+            globalData = [];
+            dataState = 'error';
+            el('tableBody').innerHTML = '';
+            el('archiveContainer').style.setProperty('display', 'none', 'important');
+            showDataMessage('Không thể tải dữ liệu. Vui lòng bấm “Tải lại dữ liệu” để thử lại.', true);
+        } finally {
+            if (requestId === dataRequestId) { dataController = null; syncControls(); }
         }
-        return dateStr;
     }
-
-    function formatDisplayTime(timeStr) {
-        if (!timeStr) return "";
-        if (timeStr.includes("T") || timeStr.includes("1899")) {
-            const d = new Date(timeStr);
-            if (!isNaN(d.getTime())) return d.toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
+    function refreshData() {
+        if (lastDataUser && !pendingMutation && !exportBusy) return fetchData(lastDataUser);
+    }
+    function getSubmitTimeMs(id) { return parseInt(asText(id).replace('PC', ''), 10); }
+    function dateParts(value) {
+        const raw = asText(value).trim().split('T')[0];
+        let match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw);
+        let y, m, d;
+        if (match) [,y,m,d] = match;
+        else {
+            match = /^(\d{1,2})([/-])(\d{1,2})\2(\d{4})$/.exec(raw);
+            if (!match) return null;
+            [,d,,m,y] = match;
         }
-        return timeStr;
+        y = Number(y); m = Number(m); d = Number(d);
+        if (y < 1000 || y > 9999) return null;
+        const utc = new Date(Date.UTC(y,m-1,d));
+        if (utc.getUTCFullYear() !== y || utc.getUTCMonth() !== m-1 || utc.getUTCDate() !== d) return null;
+        return { y,m,d,utc:utc.getTime() };
     }
-
+    function formatDisplayDate(value) {
+        const p = dateParts(value);
+        return p ? `${String(p.d).padStart(2,'0')}-${String(p.m).padStart(2,'0')}-${p.y}` : asText(value);
+    }
+    function formatDisplayTime(value) {
+        if (value == null || value === '') return '';
+        if (typeof value === 'number' && value >= 0 && value < 1) {
+            const minutes = Math.floor(value * 1440 + 0.000001);
+            return `${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;
+        }
+        const text = asText(value);
+        if (text.includes('T') || text.includes('1899')) {
+            const d = new Date(text);
+            if (!isNaN(d.getTime())) return d.toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
+        }
+        return text;
+    }
     function isLateSubmission(id, dateStr) {
-        const submitDate = new Date(getSubmitTimeMs(id));
-        submitDate.setHours(0,0,0,0); 
-        let cleanDateStr = dateStr;
-        if (cleanDateStr.includes('T')) cleanDateStr = cleanDateStr.split('T')[0];
-        let absentDate;
-        if (cleanDateStr.includes('/')) {
-            const parts = cleanDateStr.split('/');
-            absentDate = new Date(parts[2], parts[1] - 1, parts[0]);
-        } else if (cleanDateStr.includes('-')) {
-            const parts = cleanDateStr.split('-');
-            if (parts[0].length === 4) absentDate = new Date(parts[0], parts[1] - 1, parts[2]);
-            else absentDate = new Date(parts[2], parts[1] - 1, parts[0]);
-        } else { absentDate = new Date(cleanDateStr); }
-        absentDate.setHours(0,0,0,0);
-        const diffTime = submitDate.getTime() - absentDate.getTime();
-        return Math.floor(diffTime / (1000 * 60 * 60 * 24)) > 5;
+        const submit = new Date(getSubmitTimeMs(id));
+        const p = dateParts(dateStr);
+        if (!p || isNaN(submit.getTime())) return false;
+        const submitDay = Date.UTC(submit.getFullYear(), submit.getMonth(), submit.getDate());
+        return Math.floor((submitDay-p.utc)/86400000) > 5;
     }
 
     function populateDeptFilter(data) {
@@ -663,7 +788,7 @@
             opt.value = dept; opt.innerText = "Phòng " + dept;
             filter.appendChild(opt);
         });
-        filter.value = currentSelection !== "" ? currentSelection : "ALL";
+        filter.value = [...filter.options].some(o => o.value === currentSelection) ? currentSelection : "ALL";
     }
 
     function isMonthArchived(monthYearStr) {
@@ -723,11 +848,13 @@
     }
 
     function selectArchiveMonth(my) {
+        if (dataState !== "ready" || pendingMutation || exportBusy) return;
         activeArchiveMonth = my;
         renderTable();
     }
 
     function renderTable() {
+        if (dataState !== 'ready' || pendingMutation || exportBusy) return;
         const tbody = document.getElementById('tableBody');
         tbody.innerHTML = '';
 
@@ -754,8 +881,8 @@
                 const startDateStr = document.getElementById('filterStartDate').value;
                 const endDateStr = document.getElementById('filterEndDate').value;
                 if (startDateStr || endDateStr) {
-                    const startMs = startDateStr ? new Date(startDateStr).setHours(0,0,0,0) : 0;
-                    const endMs = endDateStr ? new Date(endDateStr).setHours(23,59,59,999) : Infinity;
+                    const startMs = startDateStr ? new Date(startDateStr+'T00:00:00').getTime() : 0;
+                    const endMs = endDateStr ? new Date(endDateStr+'T23:59:59.999').getTime() : Infinity;
                     filteredData = filteredData.filter(item => {
                         const submitMs = getSubmitTimeMs(item.id);
                         return submitMs >= startMs && submitMs <= endMs;
@@ -768,7 +895,7 @@
                 return;
             }
 
-            const groupedData = {};
+            const groupedData = Object.create(null);
             filteredData.forEach(item => {
                 const pb = item.phongBan || "Chưa phân phòng";
                 if(!groupedData[pb]) groupedData[pb] = [];
@@ -778,7 +905,7 @@
             for (const [dept, items] of Object.entries(groupedData)) {
                 const headerRow = document.createElement('tr');
                 headerRow.className = 'table-secondary';
-                headerRow.innerHTML = `<td colspan="7" class="text-center">DANH SÁCH PHÒNG: ${dept}</td>`;
+                headerRow.innerHTML = `<td colspan="7" class="text-center">DANH SÁCH PHÒNG: ${escapeHTML(dept)}</td>`;
                 tbody.appendChild(headerRow);
                 items.forEach(item => drawRow(item, tbody));
             }
@@ -806,12 +933,13 @@
         }
 
         let linkAnhHtml = "";
-        if (item.linkAnh && item.linkAnh.startsWith("http")) {
-            linkAnhHtml = `<br><a href="${item.linkAnh}" target="_blank" class="badge bg-info text-dark mt-2" style="text-decoration:none; font-size: 11px; padding: 4px 10px; border-radius: 999px;">Xem ảnh minh chứng</a>`;
+        const safeLink = safeHttpURL(item.linkAnh);
+        if (safeLink) {
+            linkAnhHtml = `<br><a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer" class="badge bg-info text-dark mt-2" style="text-decoration:none; font-size: 11px; padding: 4px 10px; border-radius: 999px;">Xem ảnh minh chứng</a>`;
         }
 
         const submitDateObj = new Date(getSubmitTimeMs(item.id));
-        const submitTimeStr = submitDateObj.toLocaleDateString('vi-VN') + ' ' + submitDateObj.toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
+        const submitTimeStr = isNaN(submitDateObj.getTime()) ? 'Không xác định' : submitDateObj.toLocaleDateString('vi-VN') + ' ' + submitDateObj.toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
 
         let btnHtml = "";
         
@@ -821,175 +949,216 @@
         else if (currentUserRole !== "HCNS") {
             btnHtml = `
                 <div class="d-flex gap-2 flex-wrap">
-                    <button class="btn btn-sm btn-primary fw-bold px-3" style="border-radius: 999px; background-color: #001a72; border:none;" onclick="approveRequest('${item.id}', this)">Xác nhận</button>
-                    <button class="btn btn-sm btn-danger fw-bold px-3" style="border-radius: 999px;" onclick="rejectRequest('${item.id}', this)">Từ chối</button>
+                    <button class="btn btn-sm btn-primary fw-bold px-3" style="border-radius: 999px; background-color: #001a72; border:none;" data-action="approve">Xác nhận</button>
+                    <button class="btn btn-sm btn-danger fw-bold px-3" style="border-radius: 999px;" data-action="reject">Từ chối</button>
                 </div>
             `;
         } 
         else {
             if (item.trangThai === "Từ chối" || item.trangThai === "HCNS Trả lại") {
-                btnHtml = `<span class="badge bg-secondary" style="border-radius: 999px;">${item.trangThai}</span>`;
+                btnHtml = `<span class="badge bg-secondary" style="border-radius: 999px;">${escapeHTML(item.trangThai)}</span>`;
             } else if (item.trangThai === "Đã hoàn thành") {
                 btnHtml = `
                     <div class="d-flex gap-2 flex-wrap">
                         <span class="badge bg-success" style="border-radius: 999px; display: flex; align-items: center;">Hoàn thành</span>
-                        <button class="btn btn-sm btn-outline-danger fw-bold px-2" style="border-radius: 999px; font-size: 11px;" onclick="returnRequest('${item.id}', this)">Trả lại đơn</button>
+                        <button class="btn btn-sm btn-outline-danger fw-bold px-2" style="border-radius: 999px; font-size: 11px;" data-action="returnReq">Trả lại đơn</button>
                     </div>
                 `;
             } else {
-                btnHtml = `<span class="badge bg-success" style="border-radius: 999px;">${item.trangThai}</span>`;
+                btnHtml = `<span class="badge bg-success" style="border-radius: 999px;">${escapeHTML(item.trangThai)}</span>`;
             }
         }
 
         let statusBadge = "";
         if (item.trangThai === "Từ chối") statusBadge = `<span class="badge bg-danger" style="border-radius: 999px;">Từ chối</span>`;
         else if (item.trangThai === "HCNS Trả lại") statusBadge = `<span class="badge bg-secondary" style="border-radius: 999px;">HCNS Trả lại</span>`;
-        else statusBadge = `<span class="badge bg-warning text-dark" style="border-radius: 999px;">${item.trangThai}</span>`;
+        else statusBadge = `<span class="badge bg-warning text-dark" style="border-radius: 999px;">${escapeHTML(item.trangThai)}</span>`;
 
         tr.innerHTML = `
-            <td class="cell-name" title="${item.name}">${item.name}</td>
-            <td><span class="fw-bold">${item.maNV}</span></td>
+            <td class="cell-name" title="${escapeHTML(item.name)}">${escapeHTML(item.name)}</td>
+            <td><span class="fw-bold">${escapeHTML(item.maNV)}</span></td>
             <td>
-                <span style="font-weight: 800; font-size: 14px;">${displayDate}</span><br>
+                <span style="font-weight: 800; font-size: 14px;">${escapeHTML(displayDate)}</span><br>
                 <span style="font-size: 11px; opacity: 0.75;">Nộp: ${submitTimeStr}</span>
                 ${noteHtml}
             </td>
-            <td><span style="font-weight: 700;">${displayTime}</span></td>
-            <td>${item.lyDo} ${linkAnhHtml}</td>
+            <td><span style="font-weight: 700;">${escapeHTML(displayTime)}</span></td>
+            <td>${escapeHTML(item.lyDo)} ${linkAnhHtml}</td>
             <td class="status-col">${statusBadge}</td>
             <td class="action-col">${btnHtml}</td>
         `;
+        tr.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => {
+            const action = button.dataset.action;
+            if (action === 'approve') approveRequest(item.id, button);
+            else if (action === 'reject') rejectRequest(item.id, button);
+            else if (action === 'returnReq') returnRequest(item.id, button);
+        }));
         tbody.appendChild(tr);
     }
 
-    function approveRequest(id, btnElement) {
-        if(!confirm("Bạn chắc chắn muốn DUYỆT phiếu này?")) return;
-        const tr = btnElement.closest('tr'); tr.style.opacity = '0.4';
-        const buttons = tr.querySelectorAll('button'); buttons.forEach(b => b.disabled = true);
-        btnElement.innerText = 'Đang xử lý...';
-        
-        const user = JSON.parse(localStorage.getItem('user'));
+    function approveRequest(id, btnElement) { return changeRequest('approve', id, btnElement); }
+    function rejectRequest(id, btnElement) { return changeRequest('reject', id, btnElement); }
+    function returnRequest(id, btnElement) { return changeRequest('returnReq', id, btnElement); }
+    async function changeRequest(action, id, btnElement) {
+        if (dataState !== 'ready' || pendingMutation || exportBusy || currentUserRole === 'VIEWER') return;
+        const item = globalData.find(row => row.id === id);
+        if (!item || id == null || id === '') return;
+        if (action === 'returnReq' ? (currentUserRole !== 'HCNS' || item.trangThai !== 'Đã hoàn thành') : currentUserRole === 'HCNS') return;
+        const prompts = { approve:'Bạn chắc chắn muốn DUYỆT phiếu này?', reject:'Bạn chắc chắn muốn TỪ CHỐI phiếu này?', returnReq:'Hành động này sẽ thay đổi trạng thái của đơn thành Trả lại. Bạn có chắc chắn?' };
+        if (!prompts[action] || !confirm(prompts[action])) return;
+        const user = readUser();
+        if (!user) { alert('Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.'); logout(); return; }
         const signName = user.role === 'ADMIN' ? `${user.name} (Quản trị viên)` : user.name;
-
-        const formData = new FormData();
-        formData.append('action', 'approve'); formData.append('id', id);
-        formData.append('role', currentUserRole); formData.append('name', signName);
-
-        fetch(scriptURL, { method: 'POST', body: new URLSearchParams(formData) })
-            .then(res => res.json())
-            .then(data => {
-                if(data.status === "success") { globalData = globalData.filter(item => item.id !== id); tr.remove(); } 
-                else { alert("Lỗi từ máy chủ!"); window.location.reload(); }
-            }).catch(err => { alert("Lỗi mạng!"); window.location.reload(); });
+        const body = new URLSearchParams({action, id, role:currentUserRole, name:signName});
+        pendingMutation = true;
+        syncControls();
+        btnElement.closest('tr').style.opacity = '0.4';
+        btnElement.innerText = action === 'reject' ? 'Đang hủy...' : 'Đang xử lý...';
+        try {
+            const data = await postAPI(body);
+            if (data.status !== 'success') throw new Error('Máy chủ không xác nhận thành công');
+            if (action === 'returnReq') {
+                globalData = globalData.map(row => row.id === id ? {...row, trangThai:'HCNS Trả lại'} : row);
+            } else globalData = globalData.filter(row => row.id !== id);
+        } catch (error) {
+            console.error(action, error);
+            // A timed-out mutation may already have reached the server. Never auto-submit it again.
+            globalData = []; dataState = 'error';
+            el('tableBody').innerHTML = '';
+            el('archiveContainer').style.setProperty('display', 'none', 'important');
+            showDataMessage('Chưa xác nhận được kết quả thao tác. Hãy tải lại dữ liệu và kiểm tra trạng thái phiếu trước khi thao tác lại.', true);
+        } finally {
+            pendingMutation = false;
+            if (dataState === 'ready') renderTable();
+            syncControls();
+        }
     }
 
-    function rejectRequest(id, btnElement) {
-        if(!confirm("Bạn chắc chắn muốn TỪ CHỐI phiếu này?")) return;
-        const tr = btnElement.closest('tr'); tr.style.opacity = '0.4';
-        const buttons = tr.querySelectorAll('button'); buttons.forEach(b => b.disabled = true);
-        btnElement.innerText = 'Đang hủy...';
-        
-        const user = JSON.parse(localStorage.getItem('user'));
-        const signName = user.role === 'ADMIN' ? `${user.name} (Quản trị viên)` : user.name;
-
-        const formData = new FormData();
-        formData.append('action', 'reject'); formData.append('id', id);
-        formData.append('role', currentUserRole); formData.append('name', signName);
-
-        fetch(scriptURL, { method: 'POST', body: new URLSearchParams(formData) })
-            .then(res => res.json())
-            .then(data => {
-                if(data.status === "success") { globalData = globalData.filter(item => item.id !== id); tr.remove(); } 
-                else { alert("Lỗi từ máy chủ!"); window.location.reload(); }
-            }).catch(err => { alert("Lỗi mạng!"); window.location.reload(); });
-    }
-
-    function returnRequest(id, btnElement) {
-        if(!confirm("Hành động này sẽ thay đổi trạng thái của đơn thành Trả lại. Bạn có chắc chắn?")) return;
-        const tr = btnElement.closest('tr'); tr.style.opacity = '0.4';
-        const buttons = tr.querySelectorAll('button'); buttons.forEach(b => b.disabled = true);
-        btnElement.innerText = 'Đang xử lý...';
-        
-        const user = JSON.parse(localStorage.getItem('user'));
-        const signName = user.role === 'ADMIN' ? `${user.name} (Quản trị viên)` : user.name;
-
-        const formData = new FormData();
-        formData.append('action', 'returnReq'); formData.append('id', id);
-        formData.append('role', currentUserRole); formData.append('name', signName);
-
-        fetch(scriptURL, { method: 'POST', body: new URLSearchParams(formData) })
-            .then(res => res.json())
-            .then(data => {
-                if(data.status === "success") {
-                    tr.classList.add('row-rejected');
-                    tr.querySelector('.status-col').innerHTML = `<span class="badge bg-secondary" style="border-radius: 999px;">HCNS Trả lại</span>`;
-                    tr.querySelector('.action-col').innerHTML = `<span class="badge bg-secondary" style="border-radius: 999px;">HCNS Trả lại</span>`;
-                    tr.style.opacity = '1';
-                } else { alert("Lỗi máy chủ!"); window.location.reload(); }
-            }).catch(err => { alert("Lỗi mạng!"); window.location.reload(); });
-    }
-
-    function logout() { localStorage.removeItem('user'); window.location.reload(); }
+    function logout() { if ((pendingMutation || exportBusy) && !confirm('Đang xử lý. Bạn có chắc chắn muốn đăng xuất?')) return; if (dataController) dataController.abort(); localStorage.removeItem('user'); window.location.reload(); }
     window.onload = function() { if(localStorage.getItem('user')) showDashboard(); };
 
-    /* ================= CÁC HÀM XUẤT PDF ================= */
-    function getMonthYear(dateStr) {
-        let cleanDate = dateStr;
-        if (cleanDate.includes('T')) cleanDate = cleanDate.split('T')[0];
-        if (!cleanDate) return "Khác";
-        if (cleanDate.includes('-')) {
-            const parts = cleanDate.split('-');
-            if (parts[0].length === 4) return `${parts[1]}/${parts[0]}`; 
-            return `${parts[1]}/${parts[2]}`;
-        }
-        if (cleanDate.includes('/')) {
-            const parts = cleanDate.split('/'); return `${parts[1]}/${parts[2]}`;
-        }
-        return "Khác";
+    /* ================= CÁC HÀM XUẤT BÁO CÁO (EXCEL & PDF) ================= */
+    function getMonthYear(value) {
+        const p = dateParts(value);
+        return p ? `${String(p.m).padStart(2,'0')}/${p.y}` : 'Khác';
     }
-
+    function eligibleReport(item) { return item.trangThai !== 'Từ chối' && item.trangThai !== 'HCNS Trả lại'; }
+    function reportRows(month, excel = false) {
+        let rows = globalData.filter(item => eligibleReport(item) && getMonthYear(item.ngay) === month);
+        if (!excel) return rows;
+        if (el('excelCompletedOnly').checked) rows = rows.filter(item => item.trangThai === 'Đã hoàn thành');
+        if (el('excelScope').value === 'FILTERED') {
+            const dept = el('deptFilter').value;
+            const from = el('filterStartDate').value, to = el('filterEndDate').value;
+            if (from && to && from > to) throw new Error('Ngày nộp bắt đầu phải trước hoặc bằng ngày kết thúc.');
+            const start = from ? new Date(from+'T00:00:00').getTime() : -Infinity;
+            const end = to ? new Date(to+'T23:59:59.999').getTime() : Infinity;
+            rows = rows.filter(item => (!dept || dept === 'ALL' || item.phongBan === dept) && (!(from || to) || (getSubmitTimeMs(item.id) >= start && getSubmitTimeMs(item.id) <= end)));
+        }
+        return rows;
+    }
     function openExportModal() {
-        const select = document.getElementById('monthSelect'); select.innerHTML = '';
-        const monthCounts = {};
+        if (!canExport()) return;
+        const select = el('monthSelect'); select.innerHTML = '';
+        const monthCounts = Object.create(null);
         globalData.forEach(item => {
-            if(item.trangThai !== "Từ chối" && item.trangThai !== "HCNS Trả lại") {
-                const my = getMonthYear(item.ngay);
-                if (!monthCounts[my]) monthCounts[my] = 0;
-                monthCounts[my]++;
-            }
+            const my = getMonthYear(item.ngay);
+            if (eligibleReport(item) && my !== 'Khác') monthCounts[my] = (monthCounts[my] || 0) + 1;
         });
-
-        if (Object.keys(monthCounts).length === 0) { select.innerHTML = '<option value="">Không có dữ liệu hợp lệ</option>'; } 
-        else {
-            for (const [my, count] of Object.entries(monthCounts)) {
-                if(my !== "Khác") {
-                    const opt = document.createElement('option'); opt.value = my; opt.innerText = `Tháng ${my} (${count} phiếu)`;
-                    select.appendChild(opt);
-                }
-            }
-        }
-        document.getElementById('exportModal').style.display = 'flex';
+        const months = Object.keys(monthCounts).sort((a,b) => {
+            const [am,ay] = a.split('/').map(Number), [bm,by] = b.split('/').map(Number);
+            return (by*12+bm)-(ay*12+am);
+        });
+        if (!months.length) select.innerHTML = '<option value="">Không có dữ liệu hợp lệ</option>';
+        else months.forEach(my => {
+            const opt = document.createElement('option'); opt.value = my; opt.innerText = `Tháng ${my} (${monthCounts[my]} phiếu)`; select.appendChild(opt);
+        });
+        if (months.includes(activeArchiveMonth)) select.value = activeArchiveMonth;
+        const invalidDates = globalData.filter(item => eligibleReport(item) && getMonthYear(item.ngay) === 'Khác').length;
+        el('reportDataWarning').innerText = invalidDates ? `Có ${invalidDates} phiếu thiếu hoặc sai ngày phát sinh, không thể xếp vào tháng báo cáo. Vui lòng kiểm tra dữ liệu gốc.` : '';
+        el('excelScope').value = 'ALL'; el('excelCompletedOnly').checked = false;
+        el('exportModal').style.display = 'flex';
     }
-
-    function closeExportModal() { document.getElementById('exportModal').style.display = 'none'; }
+    function closeExportModal() { if (!exportBusy) el('exportModal').style.display = 'none'; }
+    function excelDate(value) {
+        const p = dateParts(value);
+        return p ? { t:'n', v:(p.utc-Date.UTC(1899,11,30))/86400000, z:'dd/mm/yyyy' } : asText(value);
+    }
+    function excelTime(value) {
+        const text = formatDisplayTime(value);
+        const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(text);
+        if (!match || +match[1]>23 || +match[2]>59 || +(match[3]||0)>59) return text;
+        return {t:'n', v:(+match[1]*3600 + +match[2]*60 + +(match[3]||0))/86400, z:match[3] ? 'hh:mm:ss' : 'hh:mm'};
+    }
+    function submitExcelDate(id) {
+        const d = new Date(getSubmitTimeMs(id));
+        if (isNaN(d.getTime())) return '';
+        const wall = Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds());
+        return {t:'n',v:(wall-Date.UTC(1899,11,30))/86400000,z:'dd/mm/yyyy hh:mm'};
+    }
+    async function generateExcel() {
+        if (!canExport()) return;
+        const month = el('monthSelect').value;
+        if (!month) { alert('Vui lòng chọn tháng cần xuất!'); return; }
+        const btn = el('btnDownloadExcel');
+        exportBusy = true; syncControls(); btn.innerText = 'ĐANG TẠO EXCEL...';
+        let success = false;
+        try {
+            const rows = reportRows(month,true).slice().sort((a,b) => asText(a.phongBan).localeCompare(asText(b.phongBan),'vi',{numeric:true}) || asText(a.name).localeCompare(asText(b.name),'vi') || dateParts(a.ngay).utc-dateParts(b.ngay).utc);
+            if (!rows.length) { alert('Không có dữ liệu hợp lệ theo điều kiện xuất Excel!'); return; }
+            const XLSX = await loadExcelLibrary();
+            const scope = el('excelScope').value === 'FILTERED' ? `Phòng: ${el('deptFilter').value || 'ALL'}; ngày nộp: ${el('filterStartDate').value || 'không giới hạn'} đến ${el('filterEndDate').value || 'không giới hạn'}` : 'Toàn bộ tháng';
+            const status = el('excelCompletedOnly').checked ? 'Chỉ phiếu đã hoàn thành' : 'Gồm phiếu chưa hoàn thành; loại Từ chối và HCNS Trả lại';
+            const wsData = [
+                ['CÔNG TY CỔ PHẦN PHÁT TRIỂN DỊCH VỤ VÀ ĐỊA ỐC AN VIỆT HOMES'],
+                [`BÁO CÁO TỔNG HỢP PHIẾU XÁC NHẬN CHẤM CÔNG - THÁNG ${month}`],
+                [`Ngày xuất dữ liệu: ${new Date().toLocaleDateString('vi-VN')} | ${rows.length} phiếu`],
+                [`Phạm vi: ${scope} | ${status}`],
+                ['STT','Họ và tên','Mã nhân viên','Phòng ban','Ngày phát sinh','Giờ check in/check out','Lý do','Trạng thái phiếu','Mã phiếu','Ngày nộp','Nộp trễ hạn','Link ảnh minh chứng']
+            ];
+            rows.forEach((item,i) => wsData.push([
+                i+1, asText(item.name), asText(item.maNV), asText(item.phongBan), excelDate(item.ngay), excelTime(item.gio), asText(item.lyDo), asText(item.trangThai), asText(item.id), submitExcelDate(item.id),
+                Number.isFinite(getSubmitTimeMs(item.id)) && !isNaN(new Date(getSubmitTimeMs(item.id)).getTime()) ? (isLateSubmission(item.id,item.ngay) ? 'Có' : 'Không') : 'Không xác định', safeHttpURL(item.linkAnh)
+            ]));
+            const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(wsData);
+            ws['!merges'] = [0,1,2,3].map(r => ({s:{r,c:0},e:{r,c:11}}));
+            ws['!cols'] = [6,26,16,16,17,23,48,23,24,23,15,50].map(wch => ({wch}));
+            ws['!autofilter'] = {ref:`A5:L${wsData.length}`};
+            rows.forEach((item,i) => {
+                const url = safeHttpURL(item.linkAnh), cell = ws['L'+(i+6)];
+                if (url && cell) cell.l = {Target:url, Tooltip:'Xem ảnh minh chứng'};
+            });
+            XLSX.utils.book_append_sheet(wb,ws,`Thang_${month.replace('/','_')}`);
+            XLSX.writeFile(wb,`PhieuChamCong_Thang_${month.replace('/','_')}.xlsx`);
+            success = true;
+        } catch (error) {
+            console.error('Excel:',error);
+            alert('Không thể xuất Excel: '+(error.message || 'Vui lòng thử lại.'));
+        } finally {
+            exportBusy = false; btn.innerText = 'TẢI FILE EXCEL (.XLSX)'; syncControls();
+            if (success) closeExportModal();
+        }
+    }
 
     async function generatePDF() {
+        if (!canExport()) return;
         const selectedMonth = document.getElementById('monthSelect').value;
         if(!selectedMonth) { alert("Vui lòng chọn tháng cần xuất!"); return; }
 
         const btn = document.getElementById('btnDownloadPDF');
         btn.innerText = "ĐANG TẠO PDF (Sẽ mất khoảng 1-2 phút)..."; 
-        btn.disabled = true;
-
-        const dataToExport = globalData.filter(item => getMonthYear(item.ngay) === selectedMonth && item.trangThai !== "Từ chối" && item.trangThai !== "HCNS Trả lại");
+        exportBusy = true; syncControls();
+        let wrapper = null, success = false;
+        try {
+        const dataToExport = reportRows(selectedMonth);
 
         if (dataToExport.length === 0) {
             alert("Không có dữ liệu hợp lệ để xuất báo cáo PDF cho tháng này!");
-            btn.innerText = "TẢI XUỐNG NGAY"; btn.disabled = false;
             return;
         }
 
-        const wrapper = document.createElement('div');
+        if (typeof html2pdf !== 'function') throw new Error('Thư viện PDF chưa tải được');
+        wrapper = document.createElement('div');
         wrapper.style.position = 'absolute'; wrapper.style.left = '-9999px'; wrapper.style.top = '0';
         wrapper.style.width = '800px';
         document.body.appendChild(wrapper);
@@ -1018,13 +1187,13 @@
                         <h2 style="color: #001a72; margin: 10px 0 0 0; font-size: 22px; font-weight: 800;">PHIẾU XÁC NHẬN CHẤM CÔNG</h2>
                     </div>
                     <table style="width: 100%; font-size: 15px; line-height: 2.2; border-collapse: collapse;">
-                        <tr><td style="width: 40%; font-weight: 600;">1. Họ và tên:</td><td style="border-bottom: 1px dotted #ccc;">${item.name}</td></tr>
-                        <tr><td style="font-weight: 600;">2. Mã nhân viên:</td><td style="border-bottom: 1px dotted #ccc;">${item.maNV}</td></tr>
-                        <tr><td style="font-weight: 600;">3. Phòng ban:</td><td style="border-bottom: 1px dotted #ccc;">${item.phongBan}</td></tr>
-                        <tr><td style="font-weight: 600;">4. Ngày phát sinh:</td><td style="border-bottom: 1px dotted #ccc;">${displayDate}</td></tr>
-                        <tr><td style="font-weight: 600;">5. Giờ check in/check out:</td><td style="border-bottom: 1px dotted #ccc;">${displayTime}</td></tr>
-                        <tr><td style="font-weight: 600;">6. Lý do:</td><td style="border-bottom: 1px dotted #ccc;">${item.lyDo}</td></tr>
-                        <tr><td style="font-weight: 600;">7. Trạng thái phiếu:</td><td style="border-bottom: 1px dotted #ccc; font-weight: bold; color: #001a72;">${item.trangThai}</td></tr>
+                        <tr><td style="width: 40%; font-weight: 600;">1. Họ và tên:</td><td style="border-bottom: 1px dotted #ccc;">${escapeHTML(item.name)}</td></tr>
+                        <tr><td style="font-weight: 600;">2. Mã nhân viên:</td><td style="border-bottom: 1px dotted #ccc;">${escapeHTML(item.maNV)}</td></tr>
+                        <tr><td style="font-weight: 600;">3. Phòng ban:</td><td style="border-bottom: 1px dotted #ccc;">${escapeHTML(item.phongBan)}</td></tr>
+                        <tr><td style="font-weight: 600;">4. Ngày phát sinh:</td><td style="border-bottom: 1px dotted #ccc;">${escapeHTML(displayDate)}</td></tr>
+                        <tr><td style="font-weight: 600;">5. Giờ check in/check out:</td><td style="border-bottom: 1px dotted #ccc;">${escapeHTML(displayTime)}</td></tr>
+                        <tr><td style="font-weight: 600;">6. Lý do:</td><td style="border-bottom: 1px dotted #ccc;">${escapeHTML(item.lyDo)}</td></tr>
+                        <tr><td style="font-weight: 600;">7. Trạng thái phiếu:</td><td style="border-bottom: 1px dotted #ccc; font-weight: bold; color: #001a72;">${escapeHTML(item.trangThai)}</td></tr>
                     </table>
                     <div style="margin-top: 30px; text-align: right;">
                         <p style="margin: 0; font-style: italic; font-size: 13px;">In ngày: ${new Date().toLocaleDateString('vi-VN')}</p>
@@ -1046,7 +1215,6 @@
 
         const pages = wrapper.children;
 
-        try {
             let worker = html2pdf().set(opt).from(pages[0]).toPdf();
 
             for (let i = 1; i < pages.length; i++) {
@@ -1058,16 +1226,16 @@
 
             await worker.save();
 
-            btn.innerText = "TẢI XUỐNG NGAY"; 
-            btn.disabled = false;
-            document.body.removeChild(wrapper); 
-            closeExportModal();
+            success = true;
         } catch (error) {
             console.error(error);
             alert("Có lỗi xảy ra khi tạo PDF. Vui lòng thử lại.");
-            btn.innerText = "TẢI XUỐNG NGAY"; 
-            btn.disabled = false;
-            if(wrapper.parentNode) document.body.removeChild(wrapper);
+        } finally {
+            if (wrapper && wrapper.parentNode) wrapper.remove();
+            exportBusy = false;
+            btn.innerText = "TẢI FILE PDF";
+            syncControls();
+            if (success) closeExportModal();
         }
     }
 </script>
